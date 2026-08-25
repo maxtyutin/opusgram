@@ -1,5 +1,5 @@
 {
-  "installCommand": "cd ../.. && npm install -g pnpm@10.6.1 && pnpm install",
+  "installCommand": "cd ../.. && npm install -g pnpm@10.6.1 && pnpm install --no-frozen-lockfile",
   "buildCommand": "cd ../.. && pnpm run build:frontend",
   "outputDirectory": ".next",
   "framework": "nextjs"
