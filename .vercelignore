@@ -1,0 +1,15 @@
+node_modules
+.next
+apps/backend
+apps/orchestrator
+apps/extension
+apps/commands
+**/.turbo
+**/dist
+**/.next
+**/node_modules
+*.log
+.env
+Docker*
+docker-compose*
+var/

@@ -1,0 +1,6 @@
+{
+  "buildCommand": "cd ../.. && npm install -g pnpm@9 && pnpm install --frozen-lockfile && pnpm run build:frontend",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "installCommand": "echo skip"
+}
