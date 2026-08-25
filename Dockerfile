@@ -16,4 +16,4 @@ RUN pnpm run build:backend
 
 EXPOSE 3333
 
-CMD ["/bin/sh", "-c", "npx prisma migrate deploy --schema=./libraries/nestjs-libraries/src/database/prisma/schema.prisma && node --experimental-require-module ./apps/backend/dist/apps/backend/src/main.js"]
+CMD ["/bin/sh", "-c", "node --experimental-require-module ./apps/backend/dist/apps/backend/src/main.js"]
