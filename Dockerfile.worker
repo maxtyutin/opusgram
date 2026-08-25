@@ -1,0 +1,36 @@
+# Stage 1: Build orchestrator
+FROM node:22.20-bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    g++ make python3 bash \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm --no-update-notifier --no-fund --global install pnpm@10.6.1
+
+WORKDIR /app
+COPY . /app
+
+RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm install --no-frozen-lockfile
+RUN pnpm run build:orchestrator
+
+# Stage 2: Runtime with Temporal CLI + Orchestrator
+FROM node:22.20-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl tar ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Temporal CLI (lightweight single binary ~50MB)
+RUN curl -sSL "https://github.com/temporalio/cli/releases/download/v1.3.0/temporal_cli_1.3.0_linux_amd64.tar.gz" \
+    | tar -xz -C /usr/local/bin temporal \
+    && chmod +x /usr/local/bin/temporal
+
+RUN npm --no-update-notifier --no-fund --global install pnpm@10.6.1
+
+WORKDIR /app
+COPY --from=builder /app /app
+
+EXPOSE 3002
+
+# Start Temporal dev server in background, wait for it, then start orchestrator
+CMD ["/bin/sh", "-c", "temporal server start-dev --ip 0.0.0.0 --port 7233 --headless & sleep 8 && node --experimental-require-module ./apps/orchestrator/dist/apps/orchestrator/src/main.js"]
